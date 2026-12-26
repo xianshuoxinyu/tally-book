@@ -1,0 +1,18 @@
+{
+  "name": "fruit-truck-ledger",
+  "private": true,
+  "version": "0.1.0",
+  "description": "水果车小账本 · 正式测试版（Node + SQLite + 移动端 Web）",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

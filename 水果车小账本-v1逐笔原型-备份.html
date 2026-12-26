@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f2">
+<title>水果车小账本</title>
+<style>
+:root{
+  --bg:#f3f5f2; --card:#ffffff; --ink:#17201a; --muted:#6b7280; --line:#e6e9e4;
+  --green:#15904a; --green-d:#0f6d38; --green-l:#e8f5ec; --orange:#e8770a; --orange-l:#fff3e3;
+  --red:#d64545; --red-l:#fdecec; --blue:#2563eb; --blue-l:#eaf1fe;
+  --r:16px; --shadow:0 1px 2px rgba(20,40,25,.05), 0 8px 24px rgba(20,40,25,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:#e7eae5;color:var(--ink);font-size:16px;line-height:1.45;}
+#app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:86px;}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;background:rgba(243,245,242,.94);backdrop-filter:blur(8px);}
+.brand{font-weight:800;font-size:18px;letter-spacing:.3px;}
+.brand-sub{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px;}
+.link-btn{border:0;background:transparent;color:var(--green-d);font-family:inherit;font-size:14px;font-weight:700;padding:6px 4px;cursor:pointer;}
+.link-btn.sm{font-size:12px;padding:2px 2px;}
+.page{padding:2px 14px 14px;display:flex;flex-direction:column;gap:12px;}
+.muted{color:var(--muted);}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.55;}
+.mini{font-size:11px;font-weight:500;}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#0f7d41,#189a54 58%,#2ab268);color:#fff;border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 24px rgba(18,138,71,.22);}
+.hero-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.95;margin-bottom:8px;}
+.hero-tag{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-weight:600;}
+.hero-label{font-size:12.5px;opacity:.85;}
+.hero-amount{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:2px 0;}
+.hero-sub{font-size:13px;opacity:.92;margin-bottom:12px;}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.hero-grid div{background:rgba(255,255,255,.15);border-radius:12px;padding:8px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;}
+.hero-grid span{font-size:11px;opacity:.85;}
+.hero-grid b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);}
+.card-title{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.badge{background:var(--green-l);color:var(--green-d);font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;display:inline-block;}
+.sub-title{font-size:12px;font-weight:700;color:var(--muted);margin:4px 0 2px;}
+
+/* forms */
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;min-width:0;}
+.fld-label{font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 6px;}
+input,select{font-family:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#fafbf9;color:var(--ink);width:100%;min-height:44px;}
+input:focus,select:focus{outline:2px solid rgba(21,144,74,.22);border-color:var(--green);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.row-inline{display:flex;gap:8px;align-items:stretch;}
+.row-inline input{flex:1;min-width:0;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;}
+.calc{min-height:44px;display:flex;align-items:center;padding:0 9px;background:var(--green-l);border-radius:12px;color:var(--green-d);font-weight:800;font-size:16px;white-space:nowrap;}
+.btn{border:0;border-radius:14px;padding:11px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;}
+.btn-primary{background:var(--green);color:#fff;}
+.btn-primary:active{background:var(--green-d);}
+.btn-soft{background:var(--green-l);color:var(--green-d);}
+.btn-ghost{background:#f1f3ef;color:var(--ink);}
+.btn-danger{background:var(--red-l);color:var(--red);}
+.btn-block{width:100%;}
+.btn-big{min-height:52px;font-size:16.5px;}
+.btn[disabled]{opacity:.45;}
+.btn.sm{padding:7px 11px;font-size:13px;min-height:36px;border-radius:10px;}
+.btn-row{display:flex;gap:8px;}
+.btn-row > *{flex:1;}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{border:1px solid var(--line);background:#fafbf9;padding:8px 13px;border-radius:999px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit;min-height:40px;display:inline-flex;align-items:center;}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;}
+.chip.static{cursor:default;padding-right:6px;gap:6px;}
+.chip-x{border:0;background:#eef0ec;border-radius:50%;width:22px;height:22px;font-size:14px;line-height:1;color:#555;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-family:inherit;}
+
+/* tips */
+.tips{display:flex;flex-direction:column;gap:8px;}
+.tip{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:#f7f9f6;border:1px solid var(--line);}
+.tip i{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:none;background:var(--green);}
+.tip p{margin:0;font-size:13.5px;line-height:1.55;}
+.tip.warn{background:var(--orange-l);border-color:#f6ddbd;} .tip.warn i{background:var(--orange);}
+.tip.good{background:var(--green-l);border-color:#cbe7d5;} .tip.good i{background:var(--green);}
+.tip.info{background:#f2f6fd;border-color:#dbe6fb;} .tip.info i{background:var(--blue);}
+
+/* home stock chips */
+.stock-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stock-chip{border:1px solid var(--line);background:#fafbf9;border-radius:12px;padding:8px 9px;display:flex;flex-direction:column;gap:1px;align-items:flex-start;font-family:inherit;cursor:pointer;text-align:left;min-width:0;}
+.stock-chip b{font-size:13.5px;color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stock-chip span{font-size:12px;color:var(--muted);font-weight:600;}
+.stock-chip.low{border-color:#c8dcf9;background:var(--blue-l);} .stock-chip.low span{color:var(--blue);}
+.stock-chip.slow{border-color:#f6ddbd;background:var(--orange-l);} .stock-chip.slow span{color:#b45309;}
+
+/* records */
+.rec{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line);}
+.rec-tag{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;}
+.rec-tag.sale{background:var(--green-l);color:var(--green-d);}
+.rec-tag.purchase{background:var(--orange-l);color:#b45309;}
+.rec-tag.loss{background:var(--red-l);color:var(--red);}
+.rec-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.rec-main b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-main span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rec-right{display:flex;align-items:center;gap:6px;flex:none;}
+.rec-right b{font-size:14px;}
+.rec-right b.pos{color:var(--green-d);}
+.del-x{border:0;background:#f1f3ef;color:#7c837a;border-radius:8px;font-size:11px;padding:5px 7px;font-family:inherit;cursor:pointer;flex:none;}
+.rec + .rec,.p-row + .p-row,.s-row + .s-row,.cart-row + .cart-row{border-top:1px solid var(--line);}
+.p-row,.s-row,.cart-row{display:flex;align-items:center;gap:8px;padding:9px 0;}
+.p-main,.s-main,.cart-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.p-main b,.s-main b,.cart-main b{font-size:14px;}
+.p-main span,.s-main span,.cart-main span{font-size:12px;color:var(--muted);line-height:1.45;word-break:break-all;}
+.p-right{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;}
+
+/* stock */
+.stock-row{display:flex;gap:8px;align-items:center;padding:11px 0;}
+.stock-row + .stock-row{border-top:1px solid var(--line);}
+.stock-main{flex:1;min-width:0;}
+.stock-name{display:flex;align-items:center;gap:6px;font-size:15px;}
+.stock-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55;}
+.stock-meta b{color:var(--ink);}
+.stock-actions{display:flex;gap:6px;flex:none;}
+.stock-bar{height:5px;background:#eef1ec;border-radius:99px;margin-top:6px;overflow:hidden;max-width:180px;}
+.stock-bar i{display:block;height:100%;background:#9fd6b4;border-radius:99px;}
+
+/* tags */
+.tag{display:inline-block;font-style:normal;font-size:11px;padding:2px 7px;border-radius:99px;font-weight:700;line-height:1.5;white-space:nowrap;}
+.tag.good{background:var(--green-l);color:var(--green-d);}
+.tag.warn,.tag.slow{background:var(--orange-l);color:#b45309;}
+.tag.loss{background:var(--red-l);color:var(--red);}
+.tag.low{background:var(--blue-l);color:var(--blue);}
+.tag.ok{background:#f0f2ef;color:#4b5563;}
+.tag.out,.tag.none{background:#f0f2ef;color:#8a9189;}
+
+/* stats */
+.seg{display:flex;background:#eef1ec;border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;}
+.seg button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;min-height:38px;}
+.seg button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.big-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.big-stats div{background:#f7f9f6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.big-stats span{font-size:12px;color:var(--muted);font-weight:600;}
+.big-stats b{font-size:22px;letter-spacing:-.3px;}
+.neg{color:var(--red);}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.stat4 div{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.stat4 span{font-size:11px;color:var(--muted);font-weight:600;}
+.stat4 b{font-size:14px;}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stat3 div{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.stat3 span{font-size:11px;color:var(--muted);font-weight:600;}
+.stat3 b{font-size:15px;}
+
+.chart{display:flex;align-items:flex-end;gap:3px;height:112px;padding-top:6px;border-bottom:1px solid var(--line);}
+.barcol{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;}
+.bar{display:block;width:100%;background:linear-gradient(180deg,#54c07f,#1a9a52);border-radius:5px 5px 2px 2px;min-height:3px;}
+.barcol.zero .bar{background:#e3e7e1;}
+.chart-labels{display:flex;gap:3px;margin-top:4px;}
+.chart-labels span{flex:1;min-width:0;font-size:10px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;}
+
+.rank-row{display:flex;align-items:center;gap:8px;padding:6px 0 2px;}
+.rank-name{width:74px;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;}
+.rank-bar{flex:1;height:10px;background:#f1f3ef;border-radius:99px;overflow:hidden;min-width:0;}
+.rank-bar i{display:block;height:100%;background:linear-gradient(90deg,#1aa35a,#53c27e);border-radius:99px;}
+.rank-bar.blue i{background:linear-gradient(90deg,#2f6fe4,#6fa3f5);}
+.rank-bar.orange i{background:linear-gradient(90deg,#e8770a,#f5a44a);}
+.rank-val{font-size:13px;font-weight:700;min-width:64px;text-align:right;white-space:nowrap;flex:none;}
+.rank-sub{font-size:12px;color:var(--muted);padding:0 0 8px;line-height:1.5;}
+.rank-sub + .rank-row{border-top:1px dashed var(--line);}
+.rank-sub b{color:var(--ink);font-weight:700;}
+
+.table .tr{display:grid;grid-template-columns:1.15fr .8fr .95fr .9fr 1.3fr;gap:4px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:center;}
+.table .tr.th{border-top:0;color:var(--muted);font-size:11.5px;padding-top:0;font-weight:600;}
+.table .tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.table .tr span:nth-child(2),.table .tr span:nth-child(3),.table .tr span:nth-child(5){text-align:right;}
+.table .tr span:nth-child(4){text-align:right;}
+.table .tr .tag{font-size:10.5px;}
+
+/* empty / misc */
+.empty-title{font-size:17px;font-weight:800;margin-bottom:4px;}
+.footnote{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 0 8px;}
+
+/* tabbar */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);}
+.tabbar .inner{display:flex;width:100%;max-width:520px;gap:2px;}
+.tab{flex:1;border:0;background:transparent;padding:6px 0 4px;border-radius:12px;color:#8a9189;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;min-height:48px;justify-content:center;}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.tab.on{color:var(--green-d);background:var(--green-l);}
+
+/* toast + modal */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);background:#1f2a22;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:86%;text-align:center;opacity:0;pointer-events:none;transition:all .2s;z-index:60;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.overlay{position:fixed;inset:0;background:rgba(15,23,18,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;}
+.modal{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;}
+.modal h3{margin:0 0 6px;font-size:17px;}
+.modal p{margin:0 0 12px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">水果车小账本<span class="brand-sub">进销存 · 好卖分析</span></div>
+    <button class="link-btn" onclick="goTab('settings')">设置</button>
+  </header>
+  <main id="view" class="page"></main>
+  <nav class="tabbar"><div class="inner" id="tabbar"></div></nav>
+</div>
+<div id="toast" class="toast"></div>
+<div id="modal"></div>
+
+<script>
+(function(){
+'use strict';
+
+var LS_KEY = 'fruit_truck_ledger_v1';
+
+/* ---------------- utils ---------------- */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dateStrFrom(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseDate(s){ var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n){ var d = parseDate(s); d.setDate(d.getDate() + n); return dateStrFrom(d); }
+function diffDays(a, b){ return Math.round((parseDate(a) - parseDate(b)) / 86400000); }
+var WK = ['周日','周一','周二','周三','周四','周五','周六'];
+function weekday(s){ return parseDate(s).getDay(); }
+function fmtMD(s){ var p = s.split('-'); return Number(p[1]) + '月' + Number(p[2]) + '日'; }
+function fmtMDW(s){ return fmtMD(s) + ' ' + WK[weekday(s)]; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+function fmtQty(n){ n = Math.round(n * 100) / 100; return Math.abs(n - Math.round(n)) < 0.005 ? String(Math.round(n)) : n.toFixed(1); }
+function fmtMoney(n){ var v = Math.round(n * 100) / 100; var s = Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('zh-CN') : v.toFixed(1); return '¥' + (v < 0 ? '-' : '') + s.replace('-', ''); }
+
+/* ---------------- state ---------------- */
+function defaultState(){
+  var products = ['砂糖橘','苹果','香蕉','草莓','车厘子','柚子','甘蔗','猕猴桃'].map(function(n){ return { id: uid(), name: n, unit: '斤' }; });
+  var markets = ['镇中心大集','东头集市','小区门口'].map(function(n){ return { id: uid(), name: n }; });
+  return { v: 1, products: products, markets: markets, purchases: [], sales: [], losses: [], settings: { lastMarketId: markets[0].id } };
+}
+
+var S;
+try { var raw = localStorage.getItem(LS_KEY); S = raw ? JSON.parse(raw) : defaultState(); } catch (e) { S = defaultState(); }
+if (!S || !Array.isArray(S.products) || !Array.isArray(S.markets)) S = defaultState();
+if (!S.purchases) S.purchases = [];
+if (!S.sales) S.sales = [];
+if (!S.losses) S.losses = [];
+if (!S.settings) S.settings = {};
+
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function hasAnyData(){ return S.sales.length > 0 || S.purchases.length > 0 || S.losses.length > 0; }
+
+/* UI state */
+var tab = 'home';
+var buy = { date: todayStr(), marketId: null, productId: null, qty: '', unitCost: '', cart: [] };
+var sell = { date: todayStr(), marketId: null, productId: null, qty: '', unitPrice: '', amount: '', amountTouched: false };
+var statsPeriod = '7';
+var stockShowAll = false;
+var lossModal = null;
+
+/* ---------------- lookups ---------------- */
+function product(id){ for (var i = 0; i < S.products.length; i++) if (S.products[i].id === id) return S.products[i]; return null; }
+function productName(id){ var p = product(id); return p ? p.name : '（已删商品）'; }
+function unitOf(id){ var p = product(id); return p ? p.unit : '斤'; }
+function marketName(id){ for (var i = 0; i < S.markets.length; i++) if (S.markets[i].id === id) return S.markets[i].name; return '未选集市'; }
+
+function allPurchaseItems(){
+  var out = [];
+  S.purchases.forEach(function(pu){ pu.items.forEach(function(it){ out.push({ productId: it.productId, qty: it.qty, unitCost: it.unitCost, date: pu.date, market: pu.market }); }); });
+  return out;
+}
+function costMap(){
+  var m = {};
+  allPurchaseItems().forEach(function(it){
+    if (!m[it.productId]) m[it.productId] = { qty: 0, cost: 0 };
+    m[it.productId].qty += it.qty;
+    m[it.productId].cost += it.qty * it.unitCost;
+  });
+  var r = {};
+  Object.keys(m).forEach(function(k){ r[k] = m[k].qty > 0 ? m[k].cost / m[k].qty : 0; });
+  return r;
+}
+function stockMap(){
+  var s = {};
+  S.products.forEach(function(p){ s[p.id] = { in: 0, sold: 0, loss: 0, remain: 0 }; });
+  allPurchaseItems().forEach(function(it){ if (s[it.productId]) s[it.productId].in += it.qty; });
+  S.sales.forEach(function(x){ if (s[x.productId]) s[x.productId].sold += x.qty; });
+  S.losses.forEach(function(x){ if (s[x.productId]) s[x.productId].loss += x.qty; });
+  Object.keys(s).forEach(function(k){ s[k].remain = Math.max(0, Math.round((s[k].in - s[k].sold - s[k].loss) * 100) / 100); });
+  return s;
+}
+function lastPurchaseDate(pid){
+  var d = null;
+  S.purchases.forEach(function(pu){ pu.items.forEach(function(it){ if (it.productId === pid && (!d || pu.date > d)) d = pu.date; }); });
+  return d;
+}
+function lastSaleDate(pid){
+  var d = null;
+  S.sales.forEach(function(x){ if (x.productId === pid && (!d || x.date > d)) d = x.date; });
+  return d;
+}
+function lastActivityDays(pid, today){
+  var lp = lastPurchaseDate(pid), ls = lastSaleDate(pid), last = lp;
+  if (ls && (!last || ls > last)) last = ls;
+  return last ? diffDays(today, last) : null;
+}
+function lastCost(pid){
+  for (var i = S.purchases.length - 1; i >= 0; i--) {
+    var items = S.purchases[i].items;
+    for (var j = items.length - 1; j >= 0; j--) if (items[j].productId === pid) return items[j].unitCost;
+  }
+  return 0;
+}
+function lastPrice(pid){
+  for (var i = S.sales.length - 1; i >= 0; i--) if (S.sales[i].productId === pid) return S.sales[i].unitPrice;
+  return 0;
+}
+
+/* ---------------- analytics ---------------- */
+function inPeriod(dateStr, period, today){
+  if (period === 'all') return true;
+  var ago = diffDays(today, dateStr);
+  return ago >= 0 && ago < (+period);
+}
+function periodRange(period){
+  var today = todayStr();
+  if (period === 'all') {
+    var earliest = null;
+    var consider = function(d){ if (!earliest || d < earliest) earliest = d; };
+    S.sales.forEach(function(x){ consider(x.date); });
+    S.purchases.forEach(function(pu){ consider(pu.date); });
+    S.losses.forEach(function(x){ consider(x.date); });
+    if (!earliest) earliest = today;
+    return { start: earliest, days: Math.max(1, diffDays(today, earliest) + 1) };
+  }
+  return { start: addDays(today, -(Number(period) - 1)), days: Number(period) };
+}
+function computeStats(period){
+  var today = todayStr();
+  var cm = costMap();
+  var res = { revenue: 0, purchaseCost: 0, soldCost: 0, lossCost: 0, profit: 0, lossRate: 0, margin: 0, count: 0, prod: {}, byMarket: {}, marketDays: {}, byWeekday: [0,0,0,0,0,0,0], daily: {}, today: today };
+  var ensureP = function(id){ if (!res.prod[id]) res.prod[id] = { qty: 0, revenue: 0, profit: 0, lossQty: 0, lossCost: 0 }; return res.prod[id]; };
+  S.purchases.forEach(function(pu){
+    if (!inPeriod(pu.date, period, today)) return;
+    pu.items.forEach(function(it){ res.purchaseCost += it.qty * it.unitCost; });
+  });
+  S.sales.forEach(function(x){
+    if (!inPeriod(x.date, period, today)) return;
+    var c = cm[x.productId] || 0;
+    var p = ensureP(x.productId);
+    p.qty += x.qty; p.revenue += x.amount; p.profit += (x.amount - x.qty * c);
+    res.revenue += x.amount; res.soldCost += x.qty * c; res.count++;
+    res.byMarket[x.market] = (res.byMarket[x.market] || 0) + x.amount;
+    if (!res.marketDays[x.market]) res.marketDays[x.market] = {};
+    res.marketDays[x.market][x.date] = 1;
+    res.byWeekday[weekday(x.date)] += x.amount;
+    res.daily[x.date] = (res.daily[x.date] || 0) + x.amount;
+  });
+  S.losses.forEach(function(x){
+    if (!inPeriod(x.date, period, today)) return;
+    var c = cm[x.productId] || 0;
+    var p = ensureP(x.productId);
+    p.lossQty += x.qty; p.lossCost += x.qty * c;
+    res.lossCost += x.qty * c;
+  });
+  res.profit = res.revenue - res.soldCost - res.lossCost;
+  res.lossRate = res.purchaseCost > 0 ? res.lossCost / res.purchaseCost : 0;
+  res.margin = res.revenue > 0 ? res.profit / res.revenue : 0;
+  return res;
+}
+
+function stockStatus(p, sm, s7){
+  var st = sm[p.id] || { in: 0, sold: 0, loss: 0, remain: 0 };
+  var lp = lastPurchaseDate(p.id);
+  var days = lp ? diffDays(todayStr(), lp) : null;
+  var idle = lastActivityDays(p.id, todayStr());
+  var r7 = s7.prod[p.id];
+  var recentQty = r7 ? r7.qty : 0;
+  var key = 'ok', label = '正常';
+  if (st.remain <= 0.01 && (st.sold > 0 || st.loss > 0)) { key = 'out'; label = '卖完了'; }
+  else if (st.remain <= 0.01) { key = 'none'; label = '没货'; }
+  else if (idle !== null && idle >= 3) { key = 'slow'; label = '积压'; }
+  else if (recentQty >= 5 && st.remain <= Math.max(1, recentQty / 7 * 0.6)) { key = 'low'; label = '快卖完'; }
+  else if (st.in >= 3 && st.loss / st.in >= 0.12) { key = 'loss'; label = '损耗高'; }
+  return { st: st, days: days, recentQty: recentQty, key: key, label: label };
+}
+
+function buildTips(){
+  var today = todayStr();
+  var sm = stockMap();
+  var s7 = computeStats('7');
+  var all = computeStats('all');
+  var warns = [], goods = [], infos = [];
+
+  S.products.forEach(function(p){
+    var st = sm[p.id];
+    if (!st || st.in <= 0) return;
+    var lp = lastPurchaseDate(p.id);
+    var idle = lastActivityDays(p.id, today);
+    if (st.remain >= 1 && idle !== null && idle >= 3) {
+      warns.push({ type: 'warn', text: p.name + ' 还剩 ' + fmtQty(st.remain) + p.unit + '，已经 ' + idle + ' 天没卖动了，建议降价清货或搭着送。' });
+      return;
+    }
+    var lr = st.in >= 3 ? st.loss / st.in : 0;
+    if (lr >= 0.12) warns.push({ type: 'warn', text: p.name + ' 损耗偏高：累计损耗 ' + fmtQty(st.loss) + p.unit + '，占进货的 ' + Math.round(lr * 100) + '%。下次少进一点，勤挑拣、早降价。' });
+  });
+
+  S.products.forEach(function(p){
+    var st = sm[p.id];
+    if (!st || st.in <= 0) return;
+    var r7 = s7.prod[p.id];
+    var q7 = r7 ? r7.qty : 0;
+    var idle = lastActivityDays(p.id, today);
+    if (q7 >= 5 && st.remain <= Math.max(1, q7 / 7 * 0.6) && (idle === null || idle <= 1)) {
+      var suggest = Math.max(1, Math.round(q7 * 1.1 * 10) / 10);
+      goods.push({ type: 'good', text: p.name + ' 近 7 天卖了 ' + fmtQty(q7) + p.unit + '，车上只剩 ' + fmtQty(st.remain) + p.unit + '，下次可以多进一些（约 ' + fmtQty(suggest) + p.unit + '）。' });
+    }
+  });
+
+  var mrows = Object.keys(all.byMarket).map(function(mid){ return { mid: mid, rev: all.byMarket[mid] }; }).sort(function(a, b){ return b.rev - a.rev; });
+  if (mrows.length >= 2 && mrows[0].rev > mrows[1].rev * 1.15) {
+    infos.push({ type: 'info', text: '「' + marketName(mrows[0].mid) + '」累计卖得最多（' + fmtMoney(mrows[0].rev) + '），好卖的货可以优先往那儿备。' });
+  }
+  var range = periodRange('all');
+  var wdCount = [0,0,0,0,0,0,0];
+  for (var i = 0; i < range.days; i++) wdCount[weekday(addDays(today, -i))]++;
+  var bestW = -1, bestAvg = 0;
+  for (var w = 0; w < 7; w++) {
+    if (wdCount[w] > 0) {
+      var avg = all.byWeekday[w] / wdCount[w];
+      if (avg > bestAvg) { bestAvg = avg; bestW = w; }
+    }
+  }
+  if (bestW >= 0 && bestAvg > 0) infos.push({ type: 'info', text: WK[bestW] + '平均卖得最好（日均 ' + fmtMoney(bestAvg) + '），这天可以多备 20% 好卖的货。' });
+  if (!S.sales.length) infos.unshift({ type: 'info', text: '还没有卖出记录。先记两笔卖货，这里会自动告诉你「什么好卖、什么时候好卖」。' });
+
+  return warns.slice(0, 2).concat(goods.slice(0, 2), infos.slice(0, 2)).slice(0, 4);
+}
+
+function evalProduct(r){
+  var lossRatio = (r.qty + r.lossQty) > 0 ? r.lossQty / (r.qty + r.lossQty) : 0;
+  if (r.qty >= 5 && r.profit > 0) {
+    if (lossRatio >= 0.12) return { key: 'warn', label: '好卖·损耗高' };
+    return { key: 'good', label: '好卖' };
+  }
+  if (r.qty > 0) return lossRatio >= 0.12 ? { key: 'warn', label: '走量少·损耗高' } : { key: 'ok', label: '一般' };
+  if (r.lossQty > 0) return { key: 'loss', label: '没卖出' };
+  return { key: 'none', label: '未动销' };
+}
+
+function recentRecords(limit){
+  var out = [];
+  S.sales.forEach(function(x){
+    out.push({ type: 'sale', id: x.id, date: x.date, ts: x.ts || 0, title: '卖出 ' + productName(x.productId) + ' ' + fmtQty(x.qty) + unitOf(x.productId), sub: marketName(x.market) + ' · 单价 ' + fmtMoney(x.unitPrice), amount: x.amount });
+  });
+  S.purchases.forEach(function(pu){
+    if (!pu.items.length) return;
+    var tot = pu.items.reduce(function(a, it){ return a + it.qty * it.unitCost; }, 0);
+    var first = pu.items[0];
+    var title = pu.items.length === 1 ? '进货 ' + productName(first.productId) + ' ' + fmtQty(first.qty) + unitOf(first.productId) : '进货 ' + productName(first.productId) + ' 等 ' + pu.items.length + ' 样';
+    var sub = pu.items.slice(0, 2).map(function(it){ return productName(it.productId) + ' ' + fmtQty(it.qty) + unitOf(it.productId) + '×' + fmtMoney(it.unitCost); }).join('，') + (pu.items.length > 2 ? ' 等' : '');
+    out.push({ type: 'purchase', id: pu.id, date: pu.date, ts: pu.ts || 0, title: title, sub: sub, amount: tot });
+  });
+  var cm = costMap();
+  S.losses.forEach(function(x){
+    out.push({ type: 'loss', id: x.id, date: x.date, ts: x.ts || 0, title: '损耗 ' + productName(x.productId) + ' ' + fmtQty(x.qty) + unitOf(x.productId), sub: marketName(x.market) + ' · ' + (x.reason || '损耗'), amount: x.qty * (cm[x.productId] || 0) });
+  });
+  out.sort(function(a, b){
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+  });
+  return out.slice(0, limit);
+}
+
+/* ---------------- form handlers ---------------- */
+function ensureDefaults(){
+  var today = todayStr();
+  var ids = S.markets.map(function(m){ return m.id; });
+  if (ids.indexOf(S.settings.lastMarketId) === -1) S.settings.lastMarketId = ids[0] || '';
+  if (!buy.date) buy.date = today;
+  if (!sell.date) sell.date = today;
+  if (ids.indexOf(buy.marketId) === -1) buy.marketId = S.settings.lastMarketId;
+  if (ids.indexOf(sell.marketId) === -1) sell.marketId = S.settings.lastMarketId;
+  if (buy.productId && !product(buy.productId)) buy.productId = null;
+  if (sell.productId && !product(sell.productId)) sell.productId = null;
+  buy.cart = buy.cart.filter(function(it){ return !!product(it.productId); });
+}
+
+function onBuyDate(v){ buy.date = v; }
+function onBuyMarket(v){ buy.marketId = v; }
+function onBuyQty(v){ buy.qty = v; var el = document.getElementById('buySubtotal'); if (el) el.textContent = fmtMoney(num(v) * num(buy.unitCost)); }
+function onBuyCost(v){ buy.unitCost = v; var el = document.getElementById('buySubtotal'); if (el) el.textContent = fmtMoney(num(buy.qty) * num(v)); }
+function pickBuyProduct(id){
+  if (buy.productId !== id) {
+    buy.productId = id;
+    var c = lastCost(id);
+    buy.unitCost = c > 0 ? String(c) : '';
+  }
+  render();
+}
+function addToCart(){
+  if (!buy.productId) return toast('先选一样货');
+  var q = num(buy.qty), c = num(buy.unitCost);
+  if (q <= 0) return toast('请填数量');
+  if (c <= 0) return toast('请填进价');
+  buy.cart.push({ productId: buy.productId, qty: q, unitCost: c });
+  buy.qty = '';
+  buy.unitCost = '';
+  render();
+  toast('已加入：' + productName(buy.productId) + ' ' + fmtQty(q) + unitOf(buy.productId));
+}
+function removeCartItem(i){ buy.cart.splice(i, 1); render(); }
+function savePurchase(){
+  ensureDefaults();
+  if (!buy.cart.length) return toast('本趟进货单是空的');
+  if (!buy.date) return toast('请选日期');
+  var total = buy.cart.reduce(function(a, it){ return a + it.qty * it.unitCost; }, 0);
+  S.purchases.push({ id: uid(), date: buy.date, market: buy.marketId, items: buy.cart.slice(), ts: Date.now() });
+  S.settings.lastMarketId = buy.marketId;
+  buy.cart = [];
+  save(); render(); toast('已保存本趟进货 ' + fmtMoney(total));
+}
+
+function onSellDate(v){ sell.date = v; }
+function onSellMarket(v){ sell.marketId = v; }
+function onSellQty(v){ sell.qty = v; syncSellAmount(); }
+function onSellPrice(v){ sell.unitPrice = v; syncSellAmount(); }
+function onSellAmount(v){ sell.amount = v; sell.amountTouched = true; }
+function syncSellAmount(){
+  if (sell.amountTouched) return;
+  var a = num(sell.qty) * num(sell.unitPrice);
+  sell.amount = a > 0 ? String(Math.round(a * 100) / 100) : '';
+  var el = document.getElementById('sellAmount');
+  if (el) el.value = sell.amount;
+}
+function pickSellProduct(id){
+  if (sell.productId !== id) {
+    sell.productId = id;
+    var lp = lastPrice(id);
+    sell.unitPrice = lp > 0 ? String(lp) : '';
+    sell.qty = ''; sell.amount = ''; sell.amountTouched = false;
+  }
+  render();
+}
+function startSell(pid){
+  sell.productId = pid;
+  var lp = lastPrice(pid);
+  sell.unitPrice = lp > 0 ? String(lp) : '';
+  sell.qty = ''; sell.amount = ''; sell.amountTouched = false; sell.date = todayStr();
+  goTab('sell');
+}
+function saveSale(){
+  ensureDefaults();
+  if (!sell.productId) return toast('先选卖了哪样货');
+  var q = num(sell.qty), a = num(sell.amount), p = num(sell.unitPrice);
+  if (q <= 0) return toast('请填数量');
+  if (a <= 0) return toast('请填单价或实收');
+  if (!sell.date) return toast('请选日期');
+  var rec = { id: uid(), date: sell.date, market: sell.marketId, productId: sell.productId, qty: q, unitPrice: p > 0 ? p : Math.round(a / q * 100) / 100, amount: a, ts: Date.now() };
+  S.sales.push(rec);
+  S.settings.lastMarketId = sell.marketId;
+  var sm = stockMap();
+  var remain = sm[rec.productId] ? sm[rec.productId].remain : 0;
+  var note = remain <= 0.01 ? '，' + productName(rec.productId) + ' 库存清空了' : '，' + productName(rec.productId) + ' 还剩 ' + fmtQty(remain) + unitOf(rec.productId);
+  sell.qty = ''; sell.amount = ''; sell.amountTouched = false;
+  save(); render(); toast('已记下 ' + fmtMoney(a) + note);
+}
+
+function delRecord(type, id){
+  if (!confirm('确定删除这条记录吗？')) return;
+  if (type === 'sale') S.sales = S.sales.filter(function(x){ return x.id !== id; });
+  else if (type === 'purchase') S.purchases = S.purchases.filter(function(x){ return x.id !== id; });
+  else if (type === 'loss') S.losses = S.losses.filter(function(x){ return x.id !== id; });
+  save(); render(); toast('已删除');
+}
+
+function setPeriod(p){ statsPeriod = p; render(); }
+function toggleStockAll(){ stockShowAll = !stockShowAll; render(); }
+
+/* loss modal */
+function openLoss(pid){ lossModal = { productId: pid, qty: '', reason: '烂掉' }; renderModal(); }
+function onLossQty(v){ if (lossModal) lossModal.qty = v; }
+function setLossReason(r){ if (lossModal) { lossModal.reason = r; renderModal(); } }
+function closeModal(){ lossModal = null; renderModal(); }
+function confirmLoss(){
+  if (!lossModal) return;
+  var q = num(lossModal.qty);
+  if (q <= 0) return toast('请填报损数量');
+  S.losses.push({ id: uid(), date: todayStr(), market: S.settings.lastMarketId, productId: lossModal.productId, qty: q, reason: lossModal.reason, ts: Date.now() });
+  var name = productName(lossModal.productId), u = unitOf(lossModal.productId);
+  lossModal = null;
+  save(); render(); toast('已报损 ' + name + ' ' + fmtQty(q) + u);
+}
+
+/* settings */
+function addProduct(){
+  var el = document.getElementById('newProdName');
+  var name = (el && el.value || '').trim();
+  if (!name) return toast('请填商品名称');
+  if (S.products.some(function(p){ return p.name === name; })) return toast('这个商品已经有了');
+  var unitEl = document.getElementById('newProdUnit');
+  var unit = unitEl ? unitEl.value : '斤';
+  S.products.push({ id: uid(), name: name, unit: unit || '斤' });
+  save(); render(); toast('已添加：' + name);
+}
+function delProduct(id){
+  var used = S.purchases.some(function(pu){ return pu.items.some(function(it){ return it.productId === id; }); }) || S.sales.some(function(x){ return x.productId === id; }) || S.losses.some(function(x){ return x.productId === id; });
+  if (used) { alert('这个商品已经有进货/卖出/损耗记录，不能删除。'); return; }
+  if (!confirm('删除这个商品？')) return;
+  S.products = S.products.filter(function(p){ return p.id !== id; });
+  if (buy.productId === id) buy.productId = null;
+  if (sell.productId === id) sell.productId = null;
+  save(); render(); toast('已删除商品');
+}
+function addMarket(){
+  var el = document.getElementById('newMarketName');
+  var name = (el && el.value || '').trim();
+  if (!name) return toast('请填集市名称');
+  if (S.markets.some(function(m){ return m.name === name; })) return toast('这个集市已经有了');
+  S.markets.push({ id: uid(), name: name });
+  save(); render(); toast('已添加：' + name);
+}
+function delMarket(id){
+  if (S.markets.length <= 1) { alert('至少保留一个集市。'); return; }
+  var used = S.purchases.some(function(pu){ return pu.market === id; }) || S.sales.some(function(x){ return x.market === id; }) || S.losses.some(function(x){ return x.market === id; });
+  if (used) { alert('这个集市已经有记录了，不能删除。'); return; }
+  if (!confirm('删除这个集市？')) return;
+  S.markets = S.markets.filter(function(m){ return m.id !== id; });
+  if (S.settings.lastMarketId === id) S.settings.lastMarketId = S.markets[0].id;
+  save(); render(); toast('已删除集市');
+}
+function exportData(){
+  var blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = '水果车账本备份-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  toast('已导出备份文件');
+}
+function onImportFile(ev){
+  var f = ev.target && ev.target.files && ev.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var d = JSON.parse(reader.result);
+      if (!d || !Array.isArray(d.products) || !Array.isArray(d.markets) || !Array.isArray(d.sales) || !Array.isArray(d.purchases)) throw new Error('bad');
+      if (!confirm('导入会覆盖现在的全部记录，确定吗？')) return;
+      S = d;
+      if (!S.losses) S.losses = [];
+      if (!S.settings) S.settings = {};
+      buy.cart = []; buy.productId = null; sell.productId = null;
+      resetForms();
+      save(); render(); toast('导入成功');
+    } catch (e) { alert('导入失败：文件格式不正确'); }
+  };
+  reader.readAsText(f);
+  ev.target.value = '';
+}
+function resetForms(){
+  buy.date = todayStr(); sell.date = todayStr(); buy.marketId = null; sell.marketId = null;
+  buy.qty = ''; buy.unitCost = ''; buy.cart = [];
+  sell.qty = ''; sell.unitPrice = ''; sell.amount = ''; sell.amountTouched = false;
+}
+function loadDemo(){
+  if (hasAnyData() && !confirm('载入示例数据会覆盖现在的全部记录，确定吗？')) return;
+  S = demoState();
+  buy.productId = null; sell.productId = null; buy.cart = [];
+  resetForms(); statsPeriod = '7';
+  save(); tab = 'home'; window.scrollTo(0, 0); render(); toast('已载入 3 周示例数据，先看看效果');
+}
+function clearAll(){
+  if (!hasAnyData()) return toast('现在没有记录');
+  if (!confirm('确定清空全部记录吗？')) return;
+  if (!confirm('真的清空吗？清空后不能恢复，建议先导出备份。')) return;
+  var products = S.products, markets = S.markets;
+  S = defaultState();
+  S.products = products; S.markets = markets;
+  S.settings = { lastMarketId: markets[0] ? markets[0].id : '' };
+  buy.productId = null; sell.productId = null; buy.cart = [];
+  resetForms();
+  save(); render(); toast('已清空全部记录');
+}
+
+/* ---------------- demo data ---------------- */
+function demoState(){
+  var st = defaultState();
+  st.markets = ['镇中心大集','东头集市','小区门口'].map(function(n){ return { id: uid(), name: n }; });
+  var byName = {};
+  st.products.forEach(function(p){ byName[p.name] = p.id; });
+  var M = function(i){ return st.markets[i].id; };
+  var seed = 20261222;
+  var rnd = function(){
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  var defs = [
+    { name: '砂糖橘', base: 24, price: 4.6,  w: 1.3, lp: 0.03 },
+    { name: '苹果',   base: 9,  price: 5.2,  w: 1.1, lp: 0.02 },
+    { name: '香蕉',   base: 8,  price: 3.6,  w: 1.0, lp: 0.07 },
+    { name: '草莓',   base: 5,  price: 16.0, w: 1.7, lp: 0.16 },
+    { name: '车厘子', base: 3,  price: 42.0, w: 1.8, lp: 0.08 },
+    { name: '柚子',   base: 6,  price: 4.2,  w: 1.0, lp: 0.02 },
+    { name: '甘蔗',   base: 6,  price: 2.0,  w: 1.0, lp: 0.10 },
+    { name: '猕猴桃', base: 3,  price: 7.8,  w: 1.1, lp: 0.05 }
+  ].filter(function(d){ return !!byName[d.name]; });
+  var stock = {}, purchases = [], sales = [], losses = [];
+  var today = new Date();
+  var tsSeq = 0;
+  var tsOf = function(ds){ tsSeq++; return parseDate(ds).getTime() + tsSeq; };
+
+  for (var ago = 20; ago >= 0; ago--) {
+    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ago);
+    var ds = dateStrFrom(d);
+    var dow = d.getDay();
+    var weekend = dow === 0 || dow === 6;
+    var mi;
+    if (d.getDate() % 2 === 1) mi = 0; else if (weekend) mi = 2; else mi = 1;
+    var mid = M(mi);
+    var batch = [];
+    for (var k = 0; k < defs.length; k++) {
+      var def = defs[k];
+      var pid = byName[def.name];
+      if (!stock[pid]) stock[pid] = 0;
+      var exp = def.base * (weekend ? def.w : 1) * (0.78 + rnd() * 0.44);
+      var planned = Math.round(exp * 10) / 10;
+      if (def.name === '甘蔗' && ago < 5) planned = 0;
+
+      if (def.name === '甘蔗' && ago === 4) {
+        var forced = Math.round((5 + rnd() * 2) * 10) / 10;
+        batch.push({ productId: pid, qty: forced, unitCost: 1.2 });
+        stock[pid] += forced;
+      } else {
+        var need = planned + def.base * 0.15;
+        if (stock[pid] < need * 0.9) {
+          var buyQ = Math.round((planned * 1.15 + def.base * 0.15 - stock[pid] + rnd() * def.base * 0.2) * 10) / 10;
+          if (buyQ >= 1) {
+            var uc = Math.round(def.price * (0.58 + rnd() * 0.08) * 10) / 10;
+            batch.push({ productId: pid, qty: buyQ, unitCost: uc });
+            stock[pid] += buyQ;
+          }
+        }
+      }
+      var sellQty = Math.min(planned, stock[pid]);
+
+      if (sellQty > 0) {
+        var price = Math.round(def.price * (0.94 + rnd() * 0.12) * 10) / 10;
+        sales.push({ id: uid(), date: ds, market: mid, productId: pid, qty: sellQty, unitPrice: price, amount: Math.round(sellQty * price * 10) / 10, ts: tsOf(ds) });
+        stock[pid] -= sellQty;
+      }
+      if ((def.name !== '甘蔗' || ago >= 5) && stock[pid] > 0.5 && rnd() < def.lp * 1.6) {
+        var lq = Math.round(Math.min(stock[pid], def.base * def.lp * (0.6 + rnd())) * 10) / 10;
+        if (lq >= 0.2) {
+          losses.push({ id: uid(), date: ds, market: mid, productId: pid, qty: lq, reason: rnd() < 0.6 ? '烂掉' : '卖相不好', ts: tsOf(ds) + 200000 });
+          stock[pid] -= lq;
+        }
+      }
+    }
+    if (batch.length) purchases.push({ id: uid(), date: ds, market: mid, items: batch, ts: tsOf(ds) });
+  }
+  st.purchases = purchases;
+  st.sales = sales;
+  st.losses = losses;
+  var dd = new Date();
+  var mi0 = dd.getDate() % 2 === 1 ? 0 : ((dd.getDay() === 0 || dd.getDay() === 6) ? 2 : 1);
+  st.settings = { lastMarketId: M(mi0) };
+  return st;
+}
+
+/* ---------------- views ---------------- */
+var ICONS = {
+  home: '<svg viewBox="0 0 24 24"><path d="M3 10.8 12 3.2l9 7.6"/><path d="M5.5 9.6V20.8h13V9.6"/><path d="M10 20.8v-5.6h4v5.6"/></svg>',
+  buy:  '<svg viewBox="0 0 24 24"><path d="M3 7.2 12 3l9 4.2-9 4.2L3 7.2z"/><path d="M3 7.2v9.6l9 4.2 9-4.2V7.2"/><path d="M12 11.4v9.6"/></svg>',
+  sell: '<svg viewBox="0 0 24 24"><path d="M5.6 8h12.8l1.1 12.2H4.5L5.6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+  stock:'<svg viewBox="0 0 24 24"><path d="M12 3.2 21 8l-9 4.8L3 8l9-4.8z"/><path d="M3 12.6 12 17.4l9-4.8"/><path d="M3 17 12 21.8 21 17"/></svg>',
+  stats:'<svg viewBox="0 0 24 24"><path d="M4 20.5V12"/><path d="M10 20.5V4.5"/><path d="M16 20.5v-7"/><path d="M21.5 20.5h-19"/></svg>'
+};
+var TABS = [
+  { id: 'home', label: '首页' },
+  { id: 'buy', label: '进货' },
+  { id: 'sell', label: '卖货' },
+  { id: 'stock', label: '库存' },
+  { id: 'stats', label: '分析' }
+];
+
+function productChips(selectedId, handlerName){
+  if (!S.products.length) return '<p class="muted">还没有商品，去「设置」里添加。</p>';
+  return '<div class="chips">' + S.products.map(function(p){
+    return '<button type="button" class="chip' + (p.id === selectedId ? ' on' : '') + '" onclick="' + handlerName + '(\'' + p.id + '\')">' + esc(p.name) + '</button>';
+  }).join('') + '</div>';
+}
+function marketSelect(sel, handler){
+  return '<select onchange="' + handler + '(this.value)">' + S.markets.map(function(m){
+    return '<option value="' + m.id + '"' + (m.id === sel ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+  }).join('') + '</select>';
+}
+function tipsHTML(tips, title){
+  if (!tips.length) return '';
+  return '<section class="card"><h3 class="card-title">' + title + ' <span class="mini muted">根据记录自动生成</span></h3><div class="tips">' +
+    tips.map(function(t){ return '<div class="tip ' + t.type + '"><i></i><p>' + esc(t.text) + '</p></div>'; }).join('') + '</div></section>';
+}
+
+function viewHome(){
+  var today = todayStr();
+  var cm = costMap();
+  var tRev = 0, tCnt = 0, tCost = 0, tPur = 0, tLoss = 0;
+  S.sales.forEach(function(x){ if (x.date === today) { tRev += x.amount; tCnt++; tCost += x.qty * (cm[x.productId] || 0); } });
+  S.purchases.forEach(function(pu){ if (pu.date === today) pu.items.forEach(function(it){ tPur += it.qty * it.unitCost; }); });
+  S.losses.forEach(function(x){ if (x.date === today) tLoss += x.qty * (cm[x.productId] || 0); });
+  var tProfit = tRev - tCost - tLoss;
+  var sm = stockMap();
+  var s7 = computeStats('7');
+  var inStock = S.products.filter(function(p){ return sm[p.id] && sm[p.id].remain > 0.01; });
+  var stockVal = inStock.reduce(function(a, p){ return a + sm[p.id].remain * (cm[p.id] || 0); }, 0);
+
+  var html = '<section class="hero">' +
+    '<div class="hero-top"><span>' + fmtMDW(today) + ' · 今天的账</span><span class="hero-tag">' + esc(marketName(S.settings.lastMarketId)) + '</span></div>' +
+    '<div class="hero-label">今日销售额</div>' +
+    '<div class="hero-amount">' + fmtMoney(tRev) + '</div>' +
+    '<div class="hero-sub">卖出 ' + tCnt + ' 笔 · 估算毛利 ' + fmtMoney(tProfit) + '</div>' +
+    '<div class="hero-grid">' +
+      '<div><span>今日进货</span><b>' + fmtMoney(tPur) + '</b></div>' +
+      '<div><span>今日损耗</span><b>' + fmtMoney(tLoss) + '</b></div>' +
+      '<div><span>车上库存</span><b>' + inStock.length + ' 样' + (inStock.length ? ' · ' + fmtMoney(stockVal) : '') + '</b></div>' +
+    '</div></section>';
+
+  if (!hasAnyData()) {
+    html += '<section class="card">' +
+      '<div class="empty-title">开始记第一笔</div>' +
+      '<p class="muted" style="margin:0 0 12px;font-size:13.5px">记下每天进了什么、卖了什么，库存和「什么好卖」会自动算出来。</p>' +
+      '<div class="btn-row"><button class="btn btn-primary" onclick="goTab(\'buy\')">记一笔进货</button><button class="btn btn-soft" onclick="goTab(\'sell\')">记一笔卖货</button></div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="loadDemo()">载入示例数据，先看效果</button>' +
+      '</section>';
+    return html;
+  }
+
+  html += tipsHTML(buildTips(), '今日提醒');
+
+  html += '<section class="card"><h3 class="card-title">车上库存 <button class="link-btn sm" onclick="goTab(\'stock\')">查看全部</button></h3>';
+  if (inStock.length) {
+    html += '<div class="stock-chips">' + inStock.map(function(p){
+      var info = stockStatus(p, sm, s7);
+      return '<button class="stock-chip ' + info.key + '" onclick="startSell(\'' + p.id + '\')"><b>' + esc(p.name) + '</b><span>' + fmtQty(info.st.remain) + esc(p.unit) + (info.key === 'slow' ? ' · 积压' : info.key === 'low' ? ' · 快卖完' : '') + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">车上暂时没货，去记一笔进货吧。</p>';
+  }
+  html += '</section>';
+
+  var recs = recentRecords(8);
+  html += '<section class="card"><h3 class="card-title">最近记录 <span class="mini muted">点「删」可撤回记错的一笔</span></h3>' + recs.map(recHTML).join('') + '</section>';
+  return html;
+}
+
+function recHTML(r){
+  return '<div class="rec">' +
+    '<span class="rec-tag ' + r.type + '">' + (r.type === 'sale' ? '卖' : r.type === 'purchase' ? '进' : '损') + '</span>' +
+    '<div class="rec-main"><b>' + esc(r.title) + '</b><span>' + fmtMD(r.date) + ' · ' + esc(r.sub) + '</span></div>' +
+    '<div class="rec-right"><b class="' + (r.type === 'sale' ? 'pos' : '') + '">' + (r.type === 'sale' ? '+' : '-') + fmtMoney(r.amount) + '</b>' +
+    '<button class="del-x" onclick="delRecord(\'' + r.type + '\',\'' + r.id + '\')">删</button></div>' +
+  '</div>';
+}
+
+function viewBuy(){
+  var cartTotal = buy.cart.reduce(function(a, it){ return a + it.qty * it.unitCost; }, 0);
+  var recent = S.purchases.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }).slice(0, 5);
+  var html = '<section class="card">' +
+    '<h3 class="card-title">记一笔进货</h3>' +
+    '<div class="row2">' +
+      '<label class="fld">日期<input type="date" value="' + buy.date + '" onchange="onBuyDate(this.value)"></label>' +
+      '<label class="fld">集市' + marketSelect(buy.marketId, 'onBuyMarket') + '</label>' +
+    '</div>' +
+    '<div class="fld-label">选了哪样货</div>' + productChips(buy.productId, 'pickBuyProduct') +
+    '<div class="grid3" style="margin-top:10px">' +
+      '<label class="fld">数量（' + (buy.productId ? esc(unitOf(buy.productId)) : '斤') + '）<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(buy.qty) + '" oninput="onBuyQty(this.value)"></label>' +
+      '<label class="fld">进价（元）<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(buy.unitCost) + '" oninput="onBuyCost(this.value)"></label>' +
+      '<div class="fld"><span>小计</span><div class="calc" id="buySubtotal">' + fmtMoney(num(buy.qty) * num(buy.unitCost)) + '</div></div>' +
+    '</div>' +
+    '<button class="btn btn-soft btn-block" style="margin-top:10px" onclick="addToCart()">加入本趟进货单</button>' +
+  '</section>';
+
+  html += '<section class="card"><h3 class="card-title">本趟进货单 ' + (buy.cart.length ? '<span class="badge">' + buy.cart.length + ' 样 · ' + fmtMoney(cartTotal) + '</span>' : '') + '</h3>';
+  if (buy.cart.length) {
+    html += buy.cart.map(function(it, i){
+      return '<div class="cart-row"><div class="cart-main"><b>' + esc(productName(it.productId)) + '</b><span>' + fmtQty(it.qty) + esc(unitOf(it.productId)) + ' × ' + fmtMoney(it.unitCost) + '</span></div>' +
+        '<b>' + fmtMoney(it.qty * it.unitCost) + '</b><button class="del-x" onclick="removeCartItem(' + i + ')">删</button></div>';
+    }).join('');
+    html += '<button class="btn btn-primary btn-big btn-block" style="margin-top:10px" onclick="savePurchase()">保存本趟进货（' + fmtMoney(cartTotal) + '）</button>';
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px;line-height:1.6">选好货、填上数量和进价，点「加入本趟进货单」。一趟进了几样就加几样，最后一起保存。</p>';
+  }
+  html += '</section>';
+
+  html += '<section class="card"><h3 class="card-title">最近进货</h3>';
+  if (recent.length) {
+    html += recent.map(function(pu){
+      var tot = pu.items.reduce(function(a, it){ return a + it.qty * it.unitCost; }, 0);
+      return '<div class="p-row"><div class="p-main"><b>' + fmtMD(pu.date) + ' · ' + esc(marketName(pu.market)) + '</b><span>' +
+        pu.items.map(function(it){ return esc(productName(it.productId)) + ' ' + fmtQty(it.qty) + esc(unitOf(it.productId)) + '×' + fmtMoney(it.unitCost); }).join('，') +
+        '</span></div><div class="p-right"><b>' + fmtMoney(tot) + '</b><button class="del-x" onclick="delRecord(\'purchase\',\'' + pu.id + '\')">删</button></div></div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">还没有进货记录。</p>';
+  }
+  html += '</section>';
+  return html;
+}
+
+function viewSell(){
+  var today = todayStr();
+  var todaySales = S.sales.filter(function(x){ return x.date === today; }).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+  var todayTotal = todaySales.reduce(function(a, x){ return a + x.amount; }, 0);
+  var html = '<section class="card">' +
+    '<h3 class="card-title">记一笔卖货</h3>' +
+    '<div class="row2">' +
+      '<label class="fld">日期<input type="date" value="' + sell.date + '" onchange="onSellDate(this.value)"></label>' +
+      '<label class="fld">集市' + marketSelect(sell.marketId, 'onSellMarket') + '</label>' +
+    '</div>' +
+    '<div class="fld-label">卖了哪样</div>' + productChips(sell.productId, 'pickSellProduct') +
+    '<div class="grid3" style="margin-top:10px">' +
+      '<label class="fld">数量（' + (sell.productId ? esc(unitOf(sell.productId)) : '斤') + '）<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(sell.qty) + '" oninput="onSellQty(this.value)"></label>' +
+      '<label class="fld">单价（元）<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(sell.unitPrice) + '" oninput="onSellPrice(this.value)"></label>' +
+      '<label class="fld">实收（元）<input id="sellAmount" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(sell.amount) + '" oninput="onSellAmount(this.value)"></label>' +
+    '</div>' +
+    '<p class="hint">实收会自动按「数量 × 单价」算，散卖抹零可以直接改实收。记完只清空数量，可以连着记下一笔。</p>' +
+    '<button class="btn btn-primary btn-big btn-block" style="margin-top:10px" onclick="saveSale()">记下这笔卖出</button>' +
+  '</section>';
+
+  html += '<section class="card"><h3 class="card-title">今日已卖 <span class="badge">' + todaySales.length + ' 笔 · ' + fmtMoney(todayTotal) + '</span></h3>';
+  if (todaySales.length) {
+    html += todaySales.map(function(x){
+      return '<div class="s-row"><div class="s-main"><b>' + esc(productName(x.productId)) + ' ' + fmtQty(x.qty) + esc(unitOf(x.productId)) + '</b><span>' + esc(marketName(x.market)) + ' · 单价 ' + fmtMoney(x.unitPrice) + '</span></div>' +
+        '<b>' + fmtMoney(x.amount) + '</b><button class="del-x" onclick="delRecord(\'sale\',\'' + x.id + '\')">删</button></div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">今天还没记卖货。</p>';
+  }
+  html += '</section>';
+  return html;
+}
+
+function viewStock(){
+  var today = todayStr();
+  var sm = stockMap();
+  var s7 = computeStats('7');
+  var cm = costMap();
+  var rows = S.products.map(function(p){ return { p: p, info: stockStatus(p, sm, s7) }; });
+  var visible = rows.filter(function(r){
+    if (stockShowAll) return true;
+    return r.info.st.in > 0 || r.info.st.sold > 0 || r.info.st.loss > 0;
+  });
+  visible.sort(function(a, b){ return b.info.st.remain - a.info.st.remain; });
+  var totalVal = rows.reduce(function(a, r){ return a + r.info.st.remain * (cm[r.p.id] || 0); }, 0);
+  var lowCnt = rows.filter(function(r){ return r.info.key === 'low'; }).length;
+  var slowCnt = rows.filter(function(r){ return r.info.key === 'slow'; }).length;
+
+  var html = '<section class="card">' +
+    '<h3 class="card-title">车上库存</h3>' +
+    '<div class="stat3">' +
+      '<div><span>还剩几样</span><b>' + rows.filter(function(r){ return r.info.st.remain > 0.01; }).length + ' 样</b></div>' +
+      '<div><span>库存成本</span><b>' + fmtMoney(totalVal) + '</b></div>' +
+      '<div><span>要留意</span><b>' + (lowCnt + slowCnt) + ' 样</b></div>' +
+    '</div>' +
+    '<p class="hint">库存 = 进货 − 卖出 − 损耗，自动算，不用手盘。点「卖」直接跳到卖货，点「报损」扣掉烂掉/送人的。</p>' +
+  '</section>';
+
+  html += '<section class="card"><h3 class="card-title">按商品 <button class="link-btn sm" onclick="toggleStockAll()">' + (stockShowAll ? '只看有记录的' : '显示全部商品') + '</button></h3>';
+  if (visible.length) {
+    html += visible.map(function(r){
+      var p = r.p, info = r.info, st = info.st;
+      var pct = st.in > 0 ? Math.min(100, Math.round(st.remain / st.in * 100)) : 0;
+      var meta = '剩 <b>' + fmtQty(st.remain) + esc(p.unit) + '</b> · 均价 ' + fmtMoney(cm[p.id] || 0);
+      if (st.in > 0) meta += ' · 累计进货 ' + fmtQty(st.in) + esc(p.unit) + ' · 卖出 ' + fmtQty(st.sold) + esc(p.unit) + ' · 损耗 ' + fmtQty(st.loss) + esc(p.unit);
+      if (info.days !== null) meta += (info.days === 0 ? ' · 今天进过货' : ' · 上次进货 ' + info.days + ' 天前');
+      return '<div class="stock-row">' +
+        '<div class="stock-main">' +
+          '<div class="stock-name"><b>' + esc(p.name) + '</b><span class="tag ' + info.key + '">' + info.label + '</span></div>' +
+          '<div class="stock-meta">' + meta + '</div>' +
+          (st.remain > 0.01 ? '<div class="stock-bar"><i style="width:' + Math.max(4, pct) + '%"></i></div>' : '') +
+        '</div>' +
+        '<div class="stock-actions">' +
+          (st.remain > 0.01 ? '<button class="btn btn-soft sm" onclick="startSell(\'' + p.id + '\')">卖</button><button class="btn btn-ghost sm" onclick="openLoss(\'' + p.id + '\')">报损</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">还没有商品记录。先记一笔进货，或者点右上角「显示全部商品」。</p>';
+  }
+  html += '</section>';
+  return html;
+}
+
+function viewStats(){
+  var period = statsPeriod;
+  var st = computeStats(period);
+  var today = todayStr();
+  var chartDays = period === 'all' ? 30 : Number(period);
+  var series = [];
+  for (var i = chartDays - 1; i >= 0; i--) { var d = addDays(today, -i); series.push({ d: d, v: st.daily[d] || 0 }); }
+  var max = Math.max(1, Math.max.apply(null, series.map(function(x){ return x.v; })));
+  var maxDay = series.reduce(function(a, b){ return b.v > a.v ? b : a; }, series[0]);
+  var step = series.length > 20 ? 7 : (series.length > 10 ? 3 : 1);
+
+  var prodRows = Object.keys(st.prod).map(function(pid){
+    var o = st.prod[pid];
+    return { pid: pid, name: productName(pid), unit: unitOf(pid), qty: o.qty, revenue: o.revenue, profit: o.profit, lossQty: o.lossQty, lossCost: o.lossCost };
+  }).filter(function(r){ return r.revenue > 0 || r.lossQty > 0 || r.qty > 0; }).sort(function(a, b){ return b.revenue - a.revenue; });
+  var maxProdRev = Math.max(1, Math.max.apply(null, prodRows.map(function(r){ return r.revenue; }).concat([1])));
+
+  var marketRows = Object.keys(st.byMarket).filter(function(k){ return st.byMarket[k] > 0; }).map(function(mid){
+    var days = st.marketDays[mid] ? Object.keys(st.marketDays[mid]).length : 1;
+    return { mid: mid, rev: st.byMarket[mid], avg: st.byMarket[mid] / days };
+  }).sort(function(a, b){ return b.rev - a.rev; });
+  var maxMarketRev = Math.max(1, Math.max.apply(null, marketRows.map(function(r){ return r.rev; }).concat([1])));
+
+  var range = periodRange(period);
+  var wdCount = [0,0,0,0,0,0,0];
+  for (var j = 0; j < range.days; j++) wdCount[weekday(addDays(today, -j))]++;
+  var wdRows = [0,1,2,3,4,5,6].map(function(w){
+    return { w: w, name: WK[w], sum: st.byWeekday[w], avg: wdCount[w] ? st.byWeekday[w] / wdCount[w] : 0 };
+  }).filter(function(r){ return r.sum > 0; }).sort(function(a, b){ return b.avg - a.avg; });
+  var maxWdAvg = Math.max(1, Math.max.apply(null, wdRows.map(function(r){ return r.avg; }).concat([1])));
+
+  var html = '<section class="card">' +
+    '<div class="seg">' +
+      [['7','近7天'],['30','近30天'],['all','全部']].map(function(p){
+        return '<button class="' + (period === p[0] ? 'on' : '') + '" onclick="setPeriod(\'' + p[0] + '\')">' + p[1] + '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="big-stats">' +
+      '<div><span>销售额</span><b>' + fmtMoney(st.revenue) + '</b></div>' +
+      '<div><span>估算毛利</span><b class="' + (st.profit < 0 ? 'neg' : '') + '">' + fmtMoney(st.profit) + '</b></div>' +
+    '</div>' +
+    '<div class="stat4">' +
+      '<div><span>毛利率</span><b>' + Math.round(st.margin * 100) + '%</b></div>' +
+      '<div><span>进货成本</span><b>' + fmtMoney(st.purchaseCost) + '</b></div>' +
+      '<div><span>损耗金额</span><b>' + fmtMoney(st.lossCost) + '</b></div>' +
+      '<div><span>损耗率</span><b>' + Math.round(st.lossRate * 100) + '%</b></div>' +
+    '</div>' +
+    '<p class="hint">毛利 ≈ 销售额 − 卖出货的成本 − 损耗成本（成本按该商品的平均进价算）；损耗率 = 损耗金额 ÷ 进货金额。</p>' +
+  '</section>';
+
+  html += '<section class="card"><h3 class="card-title">每天卖了多少 <span class="mini muted">' + (period === '7' ? '近 7 天' : period === '30' ? '近 30 天' : '最近 30 天') + '</span></h3>';
+  if (series.some(function(x){ return x.v > 0; })) {
+    html += '<div class="chart">' + series.map(function(x){
+      return '<div class="barcol' + (x.v <= 0 ? ' zero' : '') + '"><i class="bar" style="height:' + Math.max(3, Math.round(x.v / max * 100)) + '%"></i></div>';
+    }).join('') + '</div>';
+    html += '<div class="chart-labels">' + series.map(function(x, idx){
+      var show = idx === 0 || idx === series.length - 1 || idx % step === 0;
+      return '<span>' + (show ? fmtMD(x.d).replace('月', '/').replace('日', '') : '') + '</span>';
+    }).join('') + '</div>';
+    html += '<p class="hint">这段时间最高的一天：' + fmtMD(maxDay.d) + '（' + fmtMoney(maxDay.v) + '）。柱子越高那天卖得越多，可以对照下面「按星期」看规律。</p>';
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">这段时间还没有卖出记录。</p>';
+  }
+  html += '</section>';
+
+  html += '<section class="card"><h3 class="card-title">哪些货最好卖 <span class="mini muted">按销售额排</span></h3>';
+  if (prodRows.length) {
+    html += prodRows.slice(0, 6).map(function(r, idx){
+      return '<div class="rank-row">' +
+        '<div class="rank-name">' + (idx + 1) + '. ' + esc(r.name) + '</div>' +
+        '<div class="rank-bar"><i style="width:' + Math.max(4, Math.round(r.revenue / maxProdRev * 100)) + '%"></i></div>' +
+        '<div class="rank-val">' + fmtMoney(r.revenue) + '</div>' +
+      '</div>' +
+      '<div class="rank-sub">卖出 <b>' + fmtQty(r.qty) + esc(r.unit) + '</b> · 估算毛利 <b>' + fmtMoney(r.profit) + '</b> · 损耗 ' + fmtQty(r.lossQty) + esc(r.unit) + '</div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13.5px">还没有卖出记录。</p>';
+  }
+  html += '</section>';
+
+  html += '<section class="card"><h3 class="card-title">在哪儿、哪天卖得好</h3>';
+  html += '<div class="sub-title">按集市（销售额）</div>';
+  if (marketRows.length) {
+    html += marketRows.map(function(r){
+      return '<div class="rank-row">' +
+        '<div class="rank-name" style="width:86px">' + esc(marketName(r.mid)) + '</div>' +
+        '<div class="rank-bar blue"><i style="width:' + Math.max(4, Math.round(r.rev / maxMarketRev * 100)) + '%"></i></div>' +
+        '<div class="rank-val">' + fmtMoney(r.rev) + '</div>' +
+      '</div><div class="rank-sub">日均 ' + fmtMoney(r.avg) + '</div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13px">暂无数据</p>';
+  }
+  html += '<div class="sub-title" style="margin-top:10px">按星期（平均每天卖多少）</div>';
+  if (wdRows.length) {
+    html += wdRows.map(function(r){
+      return '<div class="rank-row">' +
+        '<div class="rank-name" style="width:86px">' + r.name + '</div>' +
+        '<div class="rank-bar orange"><i style="width:' + Math.max(4, Math.round(r.avg / maxWdAvg * 100)) + '%"></i></div>' +
+        '<div class="rank-val">' + fmtMoney(r.avg) + '</div>' +
+      '</div><div class="rank-sub">共卖出 ' + fmtMoney(r.sum) + '</div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:0;font-size:13px">暂无数据</p>';
+  }
+  html += '</section>';
+
+  html += '<section class="card"><h3 class="card-title">商品体检表</h3><div class="table">' +
+    '<div class="tr th"><span>商品</span><span>卖出</span><span>销售额</span><span>毛利</span><span>评价</span></div>';
+  if (prodRows.length) {
+    html += prodRows.map(function(r){
+      var ev = evalProduct(r);
+      return '<div class="tr"><span>' + esc(r.name) + '</span><span>' + fmtQty(r.qty) + esc(r.unit) + '</span><span>' + fmtMoney(r.revenue) + '</span><span>' + fmtMoney(r.profit) + '</span><span><i class="tag ' + ev.key + '">' + ev.label + '</i></span></div>';
+    }).join('');
+  } else {
+    html += '<p class="muted" style="margin:8px 0 0;font-size:13px">还没有数据。</p>';
+  }
+  html += '</div></section>';
+
+  html += tipsHTML(buildTips(), '下一步建议');
+  return html;
+}
+
+function viewSettings(){
+  var html = '<section class="card">' +
+    '<h3 class="card-title">商品管理</h3>' +
+    '<p class="hint" style="margin:0 0 10px">常用的水果/货品，会显示成进货、卖货页的按钮。</p>' +
+    '<div class="chips" style="margin-bottom:10px">' + S.products.map(function(p){
+      return '<span class="chip static">' + esc(p.name) + '<button class="chip-x" onclick="delProduct(\'' + p.id + '\')">×</button></span>';
+    }).join('') + '</div>' +
+    '<div class="row2">' +
+      '<label class="fld">新商品名称<input id="newProdName" placeholder="例如：砂糖橘" maxlength="12"></label>' +
+      '<label class="fld">单位<select id="newProdUnit"><option>斤</option><option>箱</option><option>个</option><option>份</option><option>袋</option></select></label>' +
+    '</div>' +
+    '<button class="btn btn-soft btn-block" style="margin-top:8px" onclick="addProduct()">添加商品</button>' +
+  '</section>';
+
+  html += '<section class="card">' +
+    '<h3 class="card-title">集市管理</h3>' +
+    '<div class="chips" style="margin-bottom:10px">' + S.markets.map(function(m){
+      return '<span class="chip static">' + esc(m.name) + '<button class="chip-x" onclick="delMarket(\'' + m.id + '\')">×</button></span>';
+    }).join('') + '</div>' +
+    '<div class="row-inline">' +
+      '<input id="newMarketName" placeholder="例如：镇中心大集" maxlength="16">' +
+      '<button class="btn btn-soft" onclick="addMarket()">添加</button>' +
+    '</div>' +
+  '</section>';
+
+  html += '<section class="card">' +
+    '<h3 class="card-title">数据与备份</h3>' +
+    '<p class="hint" style="margin:0 0 10px">数据只保存在这台手机的浏览器里，不上传网络。换手机或清理浏览器前，请先「导出备份」。</p>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-soft" onclick="exportData()">导出备份</button>' +
+      '<label class="btn btn-ghost" style="text-align:center;margin:0">导入备份<input type="file" accept=".json,application/json" style="display:none" onchange="onImportFile(event)"></label>' +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:8px">' +
+      '<button class="btn btn-ghost" onclick="loadDemo()">载入示例数据</button>' +
+      '<button class="btn btn-danger" onclick="clearAll()">清空全部数据</button>' +
+    '</div>' +
+    (hasAnyData() ? '<p class="hint" style="margin-top:8px">现有记录：进货 ' + S.purchases.length + ' 趟、卖出 ' + S.sales.length + ' 笔、报损 ' + S.losses.length + ' 笔。</p>' : '') +
+  '</section>';
+  html += '<p class="footnote">版本 1.0 · 离线可用 · 无广告 · 数据留在本机</p>';
+  return html;
+}
+
+/* ---------------- modal ---------------- */
+function renderModal(){
+  var root = document.getElementById('modal');
+  if (!lossModal) { root.innerHTML = ''; return; }
+  var p = product(lossModal.productId);
+  if (!p) { lossModal = null; root.innerHTML = ''; return; }
+  root.innerHTML = '<div class="overlay" onclick="if(event.target===this) closeModal()">' +
+    '<div class="modal">' +
+      '<h3>报损：' + esc(p.name) + '</h3>' +
+      '<p class="muted" style="font-size:13px;line-height:1.55">烂掉、卖相差、送人吃掉的都记在这里，库存会自动扣掉。</p>' +
+      '<label class="fld">数量（' + esc(p.unit) + '）<input type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" value="' + esc(lossModal.qty) + '" oninput="onLossQty(this.value)"></label>' +
+      '<div class="chips" style="margin-top:10px">' + ['烂掉','卖相不好','送人','自己吃','其他'].map(function(r){
+        return '<button class="chip' + (lossModal.reason === r ? ' on' : '') + '" onclick="setLossReason(\'' + r + '\')">' + r + '</button>';
+      }).join('') + '</div>' +
+      '<div class="btn-row" style="margin-top:14px"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmLoss()">确认报损</button></div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------------- render ---------------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+function goTab(t){ tab = t; window.scrollTo(0, 0); render(); }
+
+function render(){
+  ensureDefaults();
+  var map = { home: viewHome, buy: viewBuy, sell: viewSell, stock: viewStock, stats: viewStats, settings: viewSettings };
+  var view = document.getElementById('view');
+  view.innerHTML = (map[tab] || viewHome)();
+  var tb = document.getElementById('tabbar');
+  tb.innerHTML = TABS.map(function(t){
+    return '<button class="tab' + (tab === t.id ? ' on' : '') + '" onclick="goTab(\'' + t.id + '\')">' + ICONS[t.id] + '<span>' + t.label + '</span></button>';
+  }).join('');
+  renderModal();
+}
+
+Object.assign(window, {
+  goTab: goTab,
+  onBuyDate: onBuyDate, onBuyMarket: onBuyMarket, pickBuyProduct: pickBuyProduct, onBuyQty: onBuyQty, onBuyCost: onBuyCost,
+  addToCart: addToCart, removeCartItem: removeCartItem, savePurchase: savePurchase,
+  onSellDate: onSellDate, onSellMarket: onSellMarket, pickSellProduct: pickSellProduct, onSellQty: onSellQty, onSellPrice: onSellPrice, onSellAmount: onSellAmount,
+  saveSale: saveSale, startSell: startSell,
+  toggleStockAll: toggleStockAll, openLoss: openLoss, onLossQty: onLossQty, setLossReason: setLossReason, confirmLoss: confirmLoss, closeModal: closeModal,
+  setPeriod: setPeriod, delRecord: delRecord,
+  addProduct: addProduct, delProduct: delProduct, addMarket: addMarket, delMarket: delMarket,
+  exportData: exportData, onImportFile: onImportFile, loadDemo: loadDemo, clearAll: clearAll
+});
+
+render();
+})();
+</script>
+</body>
+</html>
